@@ -48,91 +48,98 @@
   .year-table td { padding: 5px 8px; color: #1a1a1a; border-bottom: 1px solid #f0f0f0; }
   .year-table tr:last-child td { border-bottom: none; }
   .table-scroll { max-height: 200px; overflow-y: auto; border: 1px solid #eee; border-radius: 8px; }
+  .lang-switch { display: flex; justify-content: flex-end; gap: 6px; margin-bottom: 1rem; }
+  .lang-switch button { font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: 6px; border: 1px solid #ddd; background: #fff; color: #666; cursor: pointer; }
+  .lang-switch button.active { background: #1a4fa0; border-color: #1a4fa0; color: #fff; }
   @media (max-width: 640px) { .calc-grid { grid-template-columns: 1fr; } .result-cards { grid-template-columns: 1fr; } .sub-cards { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
 <div class="calc-wrap">
+  <div class="lang-switch">
+    <button id="lang-en" class="active" onclick="setLang('en')">EN</button>
+    <button id="lang-nl" onclick="setLang('nl')">NL</button>
+  </div>
   <div class="calc-grid">
     <div>
-      <p class="section-label">Investment details</p>
+      <p class="section-label" data-i18n="investmentDetails">Investment details</p>
       <div class="field">
-        <label for="initial">Initial investment</label>
-        <div class="input-row"><span class="prefix">€</span><input type="number" id="initial" value="10000" min="0" step="100"></div>
+        <label for="initial" data-i18n="initial">Initial investment</label>
+        <div class="input-row"><span class="prefix">€</span><input type="number" id="initial" value="0" min="0" step="100" placeholder="0"></div>
       </div>
       <div class="field">
-        <label for="monthly">Monthly contribution</label>
-        <div class="input-row"><span class="prefix">€</span><input type="number" id="monthly" value="200" step="50"></div>
+        <label for="monthly" data-i18n="monthly">Monthly contribution</label>
+        <div class="input-row"><span class="prefix">€</span><input type="number" id="monthly" value="0" step="50" placeholder="0"></div>
       </div>
       <div class="field">
-        <label for="years">Length of time</label>
-        <div class="input-row solo"><input type="number" id="years" value="20" min="1" max="50" step="1"><span class="suffix">years</span></div>
+        <label for="years" data-i18n="years">Length of time</label>
+        <div class="input-row solo"><input type="number" id="years" value="0" min="1" max="50" step="1" placeholder="0"><span class="suffix" data-i18n="yearsSuffix">years</span></div>
       </div>
       <hr class="divider">
       <div class="field">
-        <label for="rate">Expected annual return</label>
-        <div class="input-row solo"><input type="number" id="rate" value="7" min="0" max="50" step="0.1"><span class="suffix">%</span></div>
+        <label for="rate" data-i18n="rate">Expected annual return</label>
+        <div class="input-row solo"><input type="number" id="rate" value="0" min="0" max="50" step="0.1" placeholder="0"><span class="suffix">%</span></div>
       </div>
       <div class="field">
-        <label for="variance">Rate variance (±)</label>
-        <div class="input-row solo"><input type="number" id="variance" value="2" min="0" max="20" step="0.5"><span class="suffix">%</span></div>
+        <label for="variance" data-i18n="variance">Rate variance (±)</label>
+        <div class="input-row solo"><input type="number" id="variance" value="0" min="0" max="20" step="0.5" placeholder="0"><span class="suffix">%</span></div>
       </div>
       <div class="field">
-        <label for="freq">Compound frequency</label>
+        <label for="freq" data-i18n="freq">Compound frequency</label>
         <select id="freq">
-          <option value="1">Annually</option>
-          <option value="2">Semiannually</option>
-          <option value="4">Quarterly</option>
-          <option value="12" selected>Monthly</option>
-          <option value="365">Daily</option>
+          <option value="1" data-i18n="freqAnnually">Annually</option>
+          <option value="2" data-i18n="freqSemi">Semiannually</option>
+          <option value="4" data-i18n="freqQuarterly">Quarterly</option>
+          <option value="12" selected data-i18n="freqMonthly">Monthly</option>
+          <option value="365" data-i18n="freqDaily">Daily</option>
         </select>
       </div>
-      <button class="calc-btn" onclick="calculate()">Calculate</button>
+      <button class="calc-btn" onclick="calculate()" data-i18n="calcBtn">Calculate</button>
     </div>
 
     <div>
-      <p class="section-label">Final balance</p>
+      <p class="section-label" data-i18n="finalBalance">Final balance</p>
       <div class="result-cards">
         <div class="rcard red">
-          <p class="rc-label">Low scenario</p>
+          <p class="rc-label" data-i18n="lowScenario">Low scenario</p>
           <p class="rc-value" id="r-low">—</p>
           <p class="rc-sublabel" id="r-low-rate">—</p>
         </div>
         <div class="rcard blue">
-          <p class="rc-label">Base scenario</p>
+          <p class="rc-label" data-i18n="baseScenario">Base scenario</p>
           <p class="rc-value" id="r-base">—</p>
           <p class="rc-sublabel" id="r-base-rate">—</p>
         </div>
         <div class="rcard green">
-          <p class="rc-label">High scenario</p>
+          <p class="rc-label" data-i18n="highScenario">High scenario</p>
           <p class="rc-value" id="r-high">—</p>
           <p class="rc-sublabel" id="r-high-rate">—</p>
         </div>
       </div>
       <div class="sub-cards">
         <div class="sub-card">
-          <p class="rc-label">Total contributions</p>
+          <p class="rc-label" data-i18n="totalContrib">Total contributions</p>
           <p class="rc-value" id="r-contrib">—</p>
         </div>
         <div class="sub-card">
-          <p class="rc-label">Interest earned (base)</p>
+          <p class="rc-label" data-i18n="interestEarned">Interest earned (base)</p>
           <p class="rc-value" id="r-interest">—</p>
         </div>
       </div>
       <div class="legend">
-        <span><b style="background:#1a4fa0"></b> Base</span>
-        <span><b style="background:#639922"></b> High (+var)</span>
-        <span><b style="background:#E24B4A"></b> Low (−var)</span>
+        <span><b style="background:#1a4fa0"></b> <span data-i18n="legendBase">Base</span></span>
+        <span><b style="background:#639922"></b> <span data-i18n="legendHigh">High (+var)</span></span>
+        <span><b style="background:#E24B4A"></b> <span data-i18n="legendLow">Low (−var)</span></span>
       </div>
       <div class="chart-area">
         <canvas id="growthChart" role="img" aria-label="Line chart showing projected investment growth over time at base, high, and low interest rates.">Growth chart.</canvas>
       </div>
       <hr class="divider">
-      <p class="section-label" style="margin-bottom:0.5rem">Year-by-year breakdown (base rate)</p>
+      <p class="section-label" style="margin-bottom:0.5rem" data-i18n="yearByYear">Year-by-year breakdown (base rate)</p>
       <div class="table-scroll">
         <table class="year-table">
-          <thead><tr><th>Year</th><th>Balance</th><th>Interest earned</th><th>Total contributions</th></tr></thead>
-          <tbody id="yearBody"><tr><td colspan="4" style="color:#aaa;padding:12px 8px;">Enter values and calculate.</td></tr></tbody>
+          <thead><tr><th data-i18n="thYear">Year</th><th data-i18n="thBalance">Balance</th><th data-i18n="thInterest">Interest earned</th><th data-i18n="thContrib">Total contributions</th></tr></thead>
+          <tbody id="yearBody"><tr><td colspan="4" style="color:#aaa;padding:12px 8px;" data-i18n="enterValues">Enter values and calculate.</td></tr></tbody>
         </table>
       </div>
     </div>
@@ -141,8 +148,92 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
+const translations = {
+  en: {
+    investmentDetails: 'Investment details',
+    initial: 'Initial investment',
+    monthly: 'Monthly contribution',
+    years: 'Length of time',
+    yearsSuffix: 'years',
+    rate: 'Expected annual return',
+    variance: 'Rate variance (±)',
+    freq: 'Compound frequency',
+    freqAnnually: 'Annually',
+    freqSemi: 'Semiannually',
+    freqQuarterly: 'Quarterly',
+    freqMonthly: 'Monthly',
+    freqDaily: 'Daily',
+    calcBtn: 'Calculate',
+    finalBalance: 'Final balance',
+    lowScenario: 'Low scenario',
+    baseScenario: 'Base scenario',
+    highScenario: 'High scenario',
+    totalContrib: 'Total contributions',
+    interestEarned: 'Interest earned (base)',
+    legendBase: 'Base',
+    legendHigh: 'High (+var)',
+    legendLow: 'Low (−var)',
+    yearByYear: 'Year-by-year breakdown (base rate)',
+    thYear: 'Year',
+    thBalance: 'Balance',
+    thInterest: 'Interest earned',
+    thContrib: 'Total contributions',
+    enterValues: 'Enter values and calculate.',
+    perYear: '/ yr'
+  },
+  nl: {
+    investmentDetails: 'Investeringsgegevens',
+    initial: 'Startbedrag',
+    monthly: 'Maandelijkse inleg',
+    years: 'Looptijd',
+    yearsSuffix: 'jaar',
+    rate: 'Verwacht jaarlijks rendement',
+    variance: 'Renteafwijking (±)',
+    freq: 'Rentebijschrijving',
+    freqAnnually: 'Jaarlijks',
+    freqSemi: 'Halfjaarlijks',
+    freqQuarterly: 'Per kwartaal',
+    freqMonthly: 'Maandelijks',
+    freqDaily: 'Dagelijks',
+    calcBtn: 'Berekenen',
+    finalBalance: 'Eindsaldo',
+    lowScenario: 'Laag scenario',
+    baseScenario: 'Basisscenario',
+    highScenario: 'Hoog scenario',
+    totalContrib: 'Totale inleg',
+    interestEarned: 'Behaald rendement (basis)',
+    legendBase: 'Basis',
+    legendHigh: 'Hoog (+afw.)',
+    legendLow: 'Laag (−afw.)',
+    yearByYear: 'Jaaroverzicht (basisrente)',
+    thYear: 'Jaar',
+    thBalance: 'Saldo',
+    thInterest: 'Behaald rendement',
+    thContrib: 'Totale inleg',
+    enterValues: 'Vul de gegevens in en klik op Berekenen.',
+    perYear: '/ jr'
+  }
+};
+
+let currentLang = 'en';
+
+function setLang(lang) {
+  currentLang = lang;
+  document.documentElement.lang = lang;
+  document.getElementById('lang-en').classList.toggle('active', lang === 'en');
+  document.getElementById('lang-nl').classList.toggle('active', lang === 'nl');
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (translations[lang][key] !== undefined) el.textContent = translations[lang][key];
+  });
+  calculate();
+}
+
 let chartInstance = null;
-function fmt(n) { return '€' + Math.round(n).toLocaleString('nl-NL'); }
+function fmt(n) {
+  const locale = currentLang === 'nl' ? 'nl-NL' : 'en-US';
+  return '€' + Math.round(n).toLocaleString(locale);
+}
 function calcGrowth(principal, monthly, years, annualRate, n) {
   const r = annualRate / 100 / n;
   const data = []; let balance = principal;
@@ -155,10 +246,16 @@ function calcGrowth(principal, monthly, years, annualRate, n) {
 function calculate() {
   const principal = parseFloat(document.getElementById('initial').value) || 0;
   const monthly   = parseFloat(document.getElementById('monthly').value) || 0;
-  const years     = parseInt(document.getElementById('years').value) || 10;
-  const rate      = parseFloat(document.getElementById('rate').value) || 7;
+  const years     = parseInt(document.getElementById('years').value) || 0;
+  const rate      = parseFloat(document.getElementById('rate').value) || 0;
   const variance  = parseFloat(document.getElementById('variance').value) || 0;
   const n         = parseInt(document.getElementById('freq').value) || 12;
+
+  if (years < 1) {
+    document.getElementById('yearBody').innerHTML = '<tr><td colspan="4" style="color:#aaa;padding:12px 8px;">' + translations[currentLang].enterValues + '</td></tr>';
+    return;
+  }
+
   const rateHigh  = rate + variance;
   const rateLow   = Math.max(0, rate - variance);
   const baseData  = calcGrowth(principal, monthly, years, rate, n);
@@ -171,9 +268,9 @@ function calculate() {
   document.getElementById('r-base').textContent     = fmt(finalBase);
   document.getElementById('r-high').textContent     = fmt(finalHigh);
   document.getElementById('r-low').textContent      = fmt(finalLow);
-  document.getElementById('r-base-rate').textContent = rate.toFixed(1) + '% / yr';
-  document.getElementById('r-high-rate').textContent = rateHigh.toFixed(1) + '% / yr';
-  document.getElementById('r-low-rate').textContent  = rateLow.toFixed(1) + '% / yr';
+  document.getElementById('r-base-rate').textContent = rate.toFixed(1) + '% ' + translations[currentLang].perYear;
+  document.getElementById('r-high-rate').textContent = rateHigh.toFixed(1) + '% ' + translations[currentLang].perYear;
+  document.getElementById('r-low-rate').textContent  = rateLow.toFixed(1) + '% ' + translations[currentLang].perYear;
   document.getElementById('r-contrib').textContent  = fmt(totalContrib);
   document.getElementById('r-interest').textContent = fmt(Math.max(0, finalBase - totalContrib));
   const labels = Array.from({length: years}, (_, i) => 'Yr ' + (i+1));
@@ -205,7 +302,6 @@ function calculate() {
   }
   document.getElementById('yearBody').innerHTML = rows;
 }
-calculate();
 </script>
 </body>
 </html>
